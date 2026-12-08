@@ -1,0 +1,7 @@
+config BR2_PACKAGE_RISCVCPU_MMUTEST
+	bool "riscvcpu-mmutest"
+	depends on BR2_USE_MMU
+	help
+	  MMU acceptance program for the riscvcpu Sv32 Linux: fork with
+	  copy-on-write, anonymous and shared file mmap, mprotect faults,
+	  unmapped-address faults, execve and a call into a shared library.

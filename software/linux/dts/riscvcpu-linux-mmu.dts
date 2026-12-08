@@ -1,0 +1,90 @@
+// riscvcpu Linux SoC (soc_linux_top on PG2L100H, PANGO MES2L676-100HP board). Hand-written for the real SoC;
+// not derived from QEMU virt. Addresses: docs/linux/I_DDR_INTERFACE.md section 5, rtl/linux/soc_linux_domain.sv.
+//   CPU   RV32IMA (+Zicsr, Zifencei, Zicntr), M/S/U, Sv32 (Svade: A/D faults), no FPU, no C, 100 MHz.
+//         OpenSBI 1.8.1 (fw_jump at 0xC000_0000) runs in M; this DTB is copied by it to 0xC220_0000 and the
+//         kernel (0xC040_0000) runs in S. MMU variant of riscvcpu-linux.dts (docs/linux/MMU_DESIGN.md section 5).
+//   CLINT 0x4001_0000 (riscv,clint0 layout), mtime at 100 MHz (TickDivider 1)
+//   UART  0x4000_2000 16550 subset, reg-shift 2, 32-bit access, 100 MHz input clock, no IRQ line (polled)
+//         (NPU_SOC=1: build_mmu_dtb.sh prepends "altr,16550-FIFO128" for the deeper FIFOs of soc_linux_npu_top)
+//   DDR   0xC000_0000; size = MEMORY_BYTES below: 0x10000000 (256 MiB) on the board - D3 measured the 1 GiB DDR
+//         window without aliasing, the 256 MiB executable/cacheable region is what Linux owns (cand4 M6 board run)
+/dts-v1/;
+
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+	compatible = "riscvcpu,linux-soc";
+	model = "riscvcpu RV32IMA Sv32 (PG2L100H)";
+
+	chosen {
+		// plain "earlycon" takes stdout-path (clock-frequency, current-speed): divisor 54, same as rvmon
+		bootargs = "console=ttyS0,115200 earlycon";
+		stdout-path = "serial0:115200n8";
+	};
+
+	aliases {
+		serial0 = &uart0;
+	};
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		timebase-frequency = <100000000>;
+
+		cpu0: cpu@0 {
+			device_type = "cpu";
+			reg = <0>;
+			compatible = "riscv";
+			riscv,isa = "rv32ima_zicsr_zifencei_zicntr_svade";
+			riscv,isa-base = "rv32i";
+			riscv,isa-extensions = "i", "m", "a", "zicsr", "zifencei", "zicntr", "svade";
+			mmu-type = "riscv,sv32";
+			clock-frequency = <100000000>;
+			status = "okay";
+
+			cpu0_intc: interrupt-controller {
+				#interrupt-cells = <1>;
+				compatible = "riscv,cpu-intc";
+				interrupt-controller;
+			};
+		};
+	};
+
+	memory@c0000000 {
+		device_type = "memory";
+		reg = <0xc0000000 MEMORY_BYTES>;
+	};
+
+	soc {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		compatible = "simple-bus";
+		ranges;
+
+		clint@40010000 {
+			compatible = "riscv,clint0";
+			reg = <0x40010000 0xc000>;
+			interrupts-extended = <&cpu0_intc 3>, <&cpu0_intc 7>;
+		};
+
+		uart0: serial@40002000 {
+			compatible = "ns16550a";
+			reg = <0x40002000 0x1000>;
+			reg-shift = <2>;
+			reg-io-width = <4>;
+			clock-frequency = <UART_CLOCK>;
+			current-speed = <115200>;
+		};
+#ifdef NPU_SOC
+		// soc_linux_npu_top (docs/soc/linux_npu_eth_plan.md, contract C1): V5 NPU registers 0x4002_0000 (64 KiB) and
+		// its DMA window 0xD000_0000 (256 MiB = HMIC 0x1000_0000, NPU address 0). The window is outside the memory node,
+		// so Linux never allocates it; the CPU does not cache it (above the D-cache window), hence no dma-coherent and
+		// no reserved-memory. No in-kernel driver: user space (npuctl) maps both through /dev/mem. No interrupt (polled).
+		npu@40020000 {
+			compatible = "riscvcpu,v5-npu-lne1";
+			reg = <0x40020000 0x10000>, <0xd0000000 0x10000000>;
+			reg-names = "regs", "dma-window";
+		};
+#endif
+	};
+};

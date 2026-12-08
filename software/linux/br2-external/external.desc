@@ -1,0 +1,2 @@
+name: RISCVCPU
+desc: riscvcpu RV32IMA Linux (NOMMU M-mode and Sv32 S-mode; Buildroot 2026.08.1, Linux 6.18.y)

@@ -1,0 +1,9 @@
+# imported verbatim from wt/eth-phyrst phyrst-v2 (RTL 793aa53, bitstream 42c01682), 2026-10-29
+9c8a9ad7c7ac26bd77db25f49229c55444a2c42d243912cb38ce81f4830ecae9 *npu_rtl/v5/eth/npu_v5_eth_top.v
+3096a985bb1c4de9121a57837ef5ed57fa5c11477ba4c884a5d3055ba61a93f9 *npu_rtl/v5/eth/ref_clock.v
+9ec94f8752cc51993994cc44784be9eb1b357183805c54618e40b611e442407a *npu_rtl/v5/eth/v5_async_fifo.v
+90c244c4091496d23d4ec60a67763b2d348597ef5c7061964c1e1792883227e0 *npu_rtl/v5/eth/v5_eth_front.v
+d732c6e94f908270e0cd56d338a0b082de57e79cb1ca290021046cf6eda877eb *npu_rtl/v5/eth/v5_eth_rx.v
+c4747127bd5fd9baff35abc75bfcb305e5020d0defb0025198d3f042ccbbce89 *npu_rtl/v5/eth/v5_eth_tx.v
+a24d4ed85e6f924752fa59b69ea55bd133aaffbc6b3cf797a9c34998f1c44392 *npu_rtl/v5/eth/v5_rgmii_io.v
+d0787127a77c0d0963443ce928cb1ef4137be40ded81544b3beb25ae32c399b6 *constraints/pins_eth_rgmii.fdc

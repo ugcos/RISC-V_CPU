@@ -1,0 +1,6 @@
+# Local board manualV1.2 pages23/44/50/51; no remote pins.
+# PDS User Guide2025.2 pp111-112: def_port physical constraint syntax.
+def_port clk27_i LOC=D18 VCCIO=3.3 IOSTANDARD=LVCMOS33
+def_port key_n_i LOC=C22 VCCIO=3.3 IOSTANDARD=LVCMOS33
+def_port uart_tx_o LOC=C24 VCCIO=3.3 IOSTANDARD=LVCMOS33 SLEW=SLOW DRIVE=4
+def_port led_o LOC=A20 VCCIO=3.3 IOSTANDARD=LVCMOS33 SLEW=SLOW DRIVE=4

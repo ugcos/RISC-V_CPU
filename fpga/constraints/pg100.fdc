@@ -1,0 +1,9 @@
+# Local MES2L676-100HP: source27MHz, GPLL output100MHz (UG041001V1.8 p51).
+create_clock -name board_ref -period 37.037037 [get_ports clk27_i]
+create_generated_clock -name cpu_clk -source [get_ports clk27_i] -multiply_by 100 -divide_by 27 [get_pins u_board/u_clock/u_pll/CLKOUT0]
+# The button is asynchronous and fans out ONLY to the first synchronizer FF.
+# No CPU/retirement/data path exception; inspect actual fanout after mapping.
+set_false_path -from [get_ports key_n_i]
+# Registered slow diagnostic outputs; 1ns external budget, not UART throughput.
+set_output_delay -clock cpu_clk -max 1.000 [get_ports {uart_tx_o led_o}]
+set_output_delay -clock cpu_clk -min 0.000 [get_ports {uart_tx_o led_o}]

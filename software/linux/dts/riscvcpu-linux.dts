@@ -1,0 +1,76 @@
+// riscvcpu Linux SoC (soc_linux_top on PG2L100H, PANGO MES2L676-100HP board). Hand-written for the real SoC;
+// not derived from QEMU virt. Addresses: docs/linux/I_DDR_INTERFACE.md section 5, rtl/linux/soc_linux_domain.sv.
+//   CPU   RV32IMA (+Zicsr, Zifencei, Zicntr), no MMU, no FPU, no C, M-mode kernel, 100 MHz
+//   CLINT 0x4001_0000 (riscv,clint0 layout), mtime at 100 MHz (TickDivider 1)
+//   UART  0x4000_2000 16550 subset, reg-shift 2, 32-bit access, 100 MHz input clock, no IRQ line (polled)
+//   DDR   0xC000_0000; size = MEMORY_BYTES below: 0x10000000 (256 MiB) on the board - D3 measured the 1 GiB DDR
+//         window without aliasing, the 256 MiB executable/cacheable region is what Linux owns (cand4 M6 board run)
+/dts-v1/;
+
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+	compatible = "riscvcpu,linux-soc";
+	model = "riscvcpu RV32IMA NOMMU (PG2L100H)";
+
+	chosen {
+		// plain "earlycon" takes stdout-path (clock-frequency, current-speed): divisor 54, same as rvmon
+		bootargs = "console=ttyS0,115200 earlycon";
+		stdout-path = "serial0:115200n8";
+	};
+
+	aliases {
+		serial0 = &uart0;
+	};
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		timebase-frequency = <100000000>;
+
+		cpu0: cpu@0 {
+			device_type = "cpu";
+			reg = <0>;
+			compatible = "riscv";
+			riscv,isa = "rv32ima_zicsr_zifencei_zicntr";
+			riscv,isa-base = "rv32i";
+			riscv,isa-extensions = "i", "m", "a", "zicsr", "zifencei", "zicntr";
+			mmu-type = "riscv,none";
+			clock-frequency = <100000000>;
+			status = "okay";
+
+			cpu0_intc: interrupt-controller {
+				#interrupt-cells = <1>;
+				compatible = "riscv,cpu-intc";
+				interrupt-controller;
+			};
+		};
+	};
+
+	memory@c0000000 {
+		device_type = "memory";
+		reg = <0xc0000000 MEMORY_BYTES>;
+	};
+
+	soc {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		compatible = "simple-bus";
+		ranges;
+
+		clint@40010000 {
+			compatible = "riscv,clint0";
+			reg = <0x40010000 0xc000>;
+			interrupts-extended = <&cpu0_intc 3>, <&cpu0_intc 7>;
+		};
+
+		uart0: serial@40002000 {
+			compatible = "ns16550a";
+			reg = <0x40002000 0x1000>;
+			reg-shift = <2>;
+			reg-io-width = <4>;
+			clock-frequency = <100000000>;
+			current-speed = <115200>;
+		};
+	};
+};

@@ -1,0 +1,41 @@
+# T068 independent engineering build. T063 formal constraints are unchanged.
+# External HDMI 2ns/0.5ns and I2C 5ns are BRING-UP BUDGETS, not published
+# MS7210 AC specifications. Physical identity and receiver timing remain BLOCKED.
+create_clock -name board_ref -period 37.037037 [get_ports clk27_i]
+create_generated_clock -name cpu_clk -source [get_ports clk27_i] -multiply_by 100 -divide_by 27 [get_pins u_board/u_clock/u_pll/CLKOUT0]
+create_generated_clock -name pixel_clk -source [get_ports clk27_i] -multiply_by 11 -divide_by 4 [get_pins u_board/u_pixel/u_pll/CLKOUT0]
+create_generated_clock -name config_clk -source [get_ports clk27_i] -multiply_by 10 -divide_by 27 [get_pins u_board/u_config/u_pll/CLKOUT0]
+create_generated_clock -name hdmi_pclk -source [get_pins u_board/u_pixel/u_pll/CLKOUT0] -divide_by 1 -invert [get_ports hdmi_pclk_o]
+# Keys feed only their first synchronizer; there is no raw-key CPU reset.
+set_false_path -from [get_ports {key_n_i*}]
+# First CDC request/ack stages only. Second stages remain timed.
+set_false_path -to [get_cells {u_board/u_snapshot/request_meta_q u_board/u_snapshot/ack_meta_q u_board/pixel_enable_meta_q u_board/config_enable_meta_q u_board/config_idle_meta_q}]
+# Bundled snapshot captured >=3 pixel edges after a stable request. The CPU
+# holds the payload/page through ack/display; bound the actual bus route.
+set_max_delay 20.000 -to [get_cells {u_board/u_snapshot/data_o*}]
+set_min_delay 0.000 -to [get_cells {u_board/u_snapshot/data_o*}]
+set_output_delay -clock cpu_clk -max 1.000 [get_ports {uart_tx_o led_o*}]
+set_output_delay -clock cpu_clk -min 0.000 [get_ports {uart_tx_o led_o*}]
+set_output_delay -clock hdmi_pclk -max 2.000 [get_ports {hdmi_rgb_o* hdmi_hs_o hdmi_vs_o hdmi_de_o}]
+set_output_delay -clock hdmi_pclk -min -0.500 [get_ports {hdmi_rgb_o* hdmi_hs_o hdmi_vs_o hdmi_de_o}]
+set_output_delay -clock config_clk -max 5.000 [get_ports {hdmi_scl_o hdmi_sda_io hdmi_rst_n_o}]
+set_output_delay -clock config_clk -min 0.000 [get_ports {hdmi_scl_o hdmi_sda_io hdmi_rst_n_o}]
+set_input_delay -clock config_clk -max 5.000 [get_ports hdmi_sda_io]
+set_input_delay -clock config_clk -min 0.000 [get_ports hdmi_sda_io]
+define_attribute {i:u_board/cold_q*} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/cpu_reset_q*} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/pixel_reset_q*} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/config_reset_q*} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/pixel_enable_meta_q} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/pixel_enable_q} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/config_enable_meta_q} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/config_enable_q} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/config_idle_meta_q} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/config_idle_sync_q} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/u_keys/meta_q*} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/u_keys/sync_q*} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/u_snapshot/request_meta_q} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/u_snapshot/request_sync_q} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/u_snapshot/settle_q} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/u_snapshot/ack_meta_q} {PAP_DONT_TOUCH} {TRUE}
+define_attribute {i:u_board/u_snapshot/acknowledged_o} {PAP_DONT_TOUCH} {TRUE}

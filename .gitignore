@@ -1,0 +1,31 @@
+# Build & synthesis outputs (all builds stay inside build/)
+build/
+work/
+results/
+
+# Vendor IP (regenerate via Pango IP Compiler or pass --ddr-ip-dir)
+npu/ddr_ip/
+
+# FPGA & simulation artifacts
+*.sbit
+*.smsk
+*.pds
+*.adf
+*.db
+*.rtr
+*.snr
+*.pvf
+*.dmr
+*.vcd
+*.wlf
+*.qpg
+transcript
+modelsim.ini
+
+# Python & OS clutter
+__pycache__/
+*.py[cod]
+.venv/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,2 @@
+# Applets the board acceptance command list needs on top of Buildroot's default BusyBox config.
+CONFIG_FREE=y

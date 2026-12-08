@@ -1,0 +1,207 @@
+From: riscvcpu linux/nommu
+Subject: [PATCH] riscv32: libm fenv for soft-float (no F extension) targets
+
+The riscv32 fenv code reads and writes fcsr/frm/fflags unconditionally, so it
+does not assemble for an ilp32 target without the F extension (Buildroot
+enables UCLIBC_HAS_FENV for every RISC-V target). When __riscv_flen is not
+defined, behave like the soft-float emulation: rounding is fixed to nearest,
+no exception flag is ever recorded, and requests that need other modes or
+raised flags report failure. Hard-float builds are unchanged.
+---
+diff -ruN a/libm/riscv32/fclrexcpt.c b/libm/riscv32/fclrexcpt.c
+--- a/libm/riscv32/fclrexcpt.c	2026-10-27 08:57:23.538833400 +0800
++++ b/libm/riscv32/fclrexcpt.c	2026-10-27 08:59:09.597349100 +0800
+@@ -21,6 +21,10 @@
+ int
+ feclearexcept (int excepts)
+ {
++#ifdef __riscv_flen
+   __asm__ volatile ("csrc fflags, %0" : : "r" (excepts));
++#else
++  (void) excepts; /* Soft-float: no flags are ever recorded.  */
++#endif
+   return 0;
+ }
+diff -ruN a/libm/riscv32/fenv_private.h b/libm/riscv32/fenv_private.h
+--- a/libm/riscv32/fenv_private.h	2026-10-27 08:57:23.523786100 +0800
++++ b/libm/riscv32/fenv_private.h	2026-10-27 08:58:57.476713900 +0800
+@@ -28,30 +28,49 @@
+   return get_rounding_mode ();
+ }
+ 
++/* Without the F extension (soft-float ABI) there is no fcsr: the emulation
++   always rounds to nearest and never records exception flags.  */
++
+ static __always_inline void
+ riscv_setround (int rm)
+ {
++#ifdef __riscv_flen
+   __asm__ volatile ("fsrm %z0" : : "rJ" (rm));
++#else
++  (void) rm;
++#endif
+ }
+ 
+ static __always_inline int
+ riscv_getflags (void)
+ {
++#ifdef __riscv_flen
+   int flags;
+   __asm__ volatile ("frflags %0" : "=r" (flags));
+   return flags;
++#else
++  return 0;
++#endif
+ }
+ 
+ static __always_inline void
+ riscv_setflags (int flags)
+ {
++#ifdef __riscv_flen
+   __asm__ volatile ("fsflags %z0" : : "rJ" (flags));
++#else
++  (void) flags;
++#endif
+ }
+ 
+ static __always_inline void
+ libc_feholdexcept_riscv (fenv_t *envp)
+ {
++#ifdef __riscv_flen
+   __asm__ volatile ("csrrc %0, fcsr, %1" : "=r" (*envp) : "i" (FE_ALL_EXCEPT));
++#else
++  *envp = 0;
++#endif
+ }
+ 
+ #define libc_feholdexcept  libc_feholdexcept_riscv
+@@ -108,7 +127,11 @@
+ {
+   fenv_t env = *envp;
+   int flags = riscv_getflags ();
++#ifdef __riscv_flen
+   __asm__ volatile ("csrw fcsr, %z0" : : "rJ" (env | flags));
++#else
++  (void) env;
++#endif
+   return flags & ex;
+ }
+ 
+@@ -133,7 +156,12 @@
+   /* Note this implementation makes an improperly-formatted fenv_t and
+      so should only be used in conjunction with libc_feresetround.  */
+   int old_round;
++#ifdef __riscv_flen
+   __asm__ volatile ("csrrw %0, frm, %z1" : "=r" (old_round) : "rJ" (round));
++#else
++  (void) round;
++  old_round = FE_TONEAREST;
++#endif
+   *envp = old_round;
+ }
+ 
+diff -ruN a/libm/riscv32/fesetexcept.c b/libm/riscv32/fesetexcept.c
+--- a/libm/riscv32/fesetexcept.c	2026-10-27 08:57:23.574661500 +0800
++++ b/libm/riscv32/fesetexcept.c	2026-10-27 08:59:12.247435400 +0800
+@@ -20,6 +20,11 @@
+ int
+ fesetexcept (int excepts)
+ {
++#ifdef __riscv_flen
+   __asm__ volatile ("csrs fflags, %0" : : "r" (excepts));
+   return 0;
++#else
++  /* Soft-float: flags cannot be recorded.  */
++  return (excepts & FE_ALL_EXCEPT) ? -1 : 0;
++#endif
+ }
+diff -ruN a/libm/riscv32/fesetmode.c b/libm/riscv32/fesetmode.c
+--- a/libm/riscv32/fesetmode.c	2026-10-27 08:57:23.570656600 +0800
++++ b/libm/riscv32/fesetmode.c	2026-10-27 08:59:21.984393500 +0800
+@@ -21,10 +21,15 @@
+ int
+ fesetmode (const femode_t *modep)
+ {
++#ifdef __riscv_flen
+   __asm__ volatile ("csrc fcsr, %0" : : "r" (~FE_ALL_EXCEPT));
+ 
+   if (modep != FE_DFL_MODE)
+     __asm__ volatile ("csrs fcsr, %0" : : "r" (*modep & ~FE_ALL_EXCEPT));
+ 
+   return 0;
++#else
++  /* Soft-float: the only mode is the default (round to nearest).  */
++  return (modep == FE_DFL_MODE || (*modep & ~FE_ALL_EXCEPT) == 0) ? 0 : -1;
++#endif
+ }
+diff -ruN a/libm/riscv32/fesetround.c b/libm/riscv32/fesetround.c
+--- a/libm/riscv32/fesetround.c	2026-10-27 08:57:23.548336000 +0800
++++ b/libm/riscv32/fesetround.c	2026-10-27 08:59:07.146233600 +0800
+@@ -21,6 +21,10 @@
+ int
+ fesetround (int round)
+ {
++#ifndef __riscv_flen
++  /* Soft-float: only the emulation's fixed round-to-nearest mode exists.  */
++  return round == FE_TONEAREST ? 0 : 1;
++#endif
+   switch (round)
+     {
+     case FE_TONEAREST:
+diff -ruN a/libm/riscv32/fraiseexcpt.c b/libm/riscv32/fraiseexcpt.c
+--- a/libm/riscv32/fraiseexcpt.c	2026-10-27 08:57:23.519303900 +0800
++++ b/libm/riscv32/fraiseexcpt.c	2026-10-27 08:59:14.799252700 +0800
+@@ -21,6 +21,11 @@
+ int
+ feraiseexcept (int excepts)
+ {
++#ifdef __riscv_flen
+   __asm__ volatile ("csrs fflags, %0" : : "r" (excepts));
+   return 0;
++#else
++  /* Soft-float: exceptions cannot be raised.  */
++  return (excepts & FE_ALL_EXCEPT) ? -1 : 0;
++#endif
+ }
+diff -ruN a/libm/riscv32/fsetexcptflg.c b/libm/riscv32/fsetexcptflg.c
+--- a/libm/riscv32/fsetexcptflg.c	2026-10-27 08:57:23.578661700 +0800
++++ b/libm/riscv32/fsetexcptflg.c	2026-10-27 08:59:18.198076300 +0800
+@@ -22,8 +22,13 @@
+ fesetexceptflag (const fexcept_t *flagp, int excepts)
+ {
+   fexcept_t flags = *flagp;
++#ifdef __riscv_flen
+   __asm__ volatile ("csrc fflags, %0" : : "r" (excepts));
+   __asm__ volatile ("csrs fflags, %0" : : "r" (flags & excepts));
+ 
+   return 0;
++#else
++  /* Soft-float: only an all-clear flag state can be represented.  */
++  return (flags & excepts & FE_ALL_EXCEPT) ? -1 : 0;
++#endif
+ }
+diff -ruN a/libm/riscv32/get-rounding-mode.h b/libm/riscv32/get-rounding-mode.h
+--- a/libm/riscv32/get-rounding-mode.h	2026-10-27 08:57:23.543834100 +0800
++++ b/libm/riscv32/get-rounding-mode.h	2026-10-27 08:58:39.769851800 +0800
+@@ -19,14 +19,21 @@
+ #ifndef _RISCV_GET_ROUNDING_MODE_H
+ #define _RISCV_GET_ROUNDING_MODE_H
+ 
++#include <fenv.h>
++
+ /* Return the floating-point rounding mode.  */
+ 
+ static inline int
+ get_rounding_mode (void)
+ {
++#ifdef __riscv_flen
+   int rm;
+   __asm__ volatile ("frrm %0" : "=r" (rm));
+   return rm;
++#else
++  /* Soft-float: no frm CSR; the emulation always rounds to nearest.  */
++  return FE_TONEAREST;
++#endif
+ }
+ 
+ #endif /* get-rounding-mode.h */

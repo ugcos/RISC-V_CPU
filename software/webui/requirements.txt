@@ -1,0 +1,4 @@
+numpy
+pyserial
+# 可选：上传自己的图片才需要
+opencv-python

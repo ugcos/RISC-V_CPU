@@ -1,0 +1,4 @@
+numpy
+pyserial
+opencv-python
+# optional: pillow (Chinese demo footer), torch CPU (demo --image/--dir)

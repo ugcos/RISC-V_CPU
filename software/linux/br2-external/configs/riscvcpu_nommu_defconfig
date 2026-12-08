@@ -1,0 +1,32 @@
+# riscvcpu Linux: RV32IMA (no C/F/D), ilp32 soft-float, NOMMU, M-mode kernel, U-mode FLAT userspace.
+# Derived from Buildroot 2026.08.1 configs/qemu_riscv32_nommu_virt_defconfig; differences:
+# custom ISA/ABI, initramfs built into the kernel instead of ext2, no network.
+BR2_riscv=y
+BR2_riscv_custom=y
+BR2_RISCV_ISA_RVM=y
+BR2_RISCV_ISA_RVA=y
+# BR2_RISCV_ISA_RVC is not set
+BR2_RISCV_32=y
+# BR2_RISCV_USE_MMU is not set
+BR2_RISCV_ABI_ILP32=y
+BR2_BINFMT_FLAT=y
+BR2_TOOLCHAIN_BUILDROOT_UCLIBC=y
+BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_18=y
+BR2_GLOBAL_PATCH_DIR="board/qemu/patches $(BR2_EXTERNAL_RISCVCPU_PATH)/patches"
+BR2_DOWNLOAD_FORCE_CHECK_HASHES=y
+# Official Buildroot source mirror first (upstream GitHub is unreliable from this host); hashes still enforced.
+BR2_PRIMARY_SITE="http://sources.buildroot.net"
+BR2_TARGET_GENERIC_HOSTNAME="riscvcpu"
+BR2_TARGET_GENERIC_ISSUE="riscvcpu RV32IMA NOMMU Linux"
+BR2_TARGET_GENERIC_GETTY_PORT="console"
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_CUSTOM_VERSION=y
+BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="6.18.7"
+BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
+BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="$(BR2_EXTERNAL_RISCVCPU_PATH)/board/riscvcpu/linux-nommu-rv32ima.config"
+BR2_PACKAGE_BUSYBOX_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_RISCVCPU_PATH)/board/riscvcpu/busybox.fragment"
+BR2_TARGET_ROOTFS_CPIO=y
+BR2_TARGET_ROOTFS_INITRAMFS=y
+# BR2_TARGET_ROOTFS_TAR is not set
+BR2_PACKAGE_HOST_QEMU=y
+BR2_PACKAGE_HOST_QEMU_SYSTEM_MODE=y

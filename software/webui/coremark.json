@@ -1,0 +1,44 @@
+{
+  "note": "Historical board records listed under the live runs on the 'CPU 跑分' page (live runs come from /api/cmrun). Only runs with a raw UART record count as formal.",
+  "records": [
+    {
+      "id": "t080-l1a",
+      "name": "T080-L1a 交互版（双发射 + I/D-Cache）",
+      "date": "2026-10-23",
+      "bitstream": "cand/t080-l1，sbit 28d99f51…",
+      "evidence": "实板，串口原文（粘贴，单次）；HDMI 仪表盘显示同一数值（口述）",
+      "formal": true,
+      "log": "V2_BOOT iterations=6000 clock_hz=100000000 diag=1\n2K performance run parameters for coremark.\nCoreMark Size    : 666\nTotal ticks      : 1566644636\nTotal time (secs): 15\nIterations/Sec   : 400\nIterations       : 6000\nCompiler version : GCC 13.2.0\nCompiler flags   : -O3 -march=rv32im_zicsr_zifencei -mabi=ilp32 -fno-builtin -fno-common -ffunction-sections -fdata-sections -nostdlib -funroll-loops -finline-limit=5000\nMemory location  : STATIC shared executable RAM\nseedcrc          : 0xe9f5\n[0]crclist       : 0xe714\n[0]crcmatrix     : 0x1fd7\n[0]crcstate      : 0x8e3a\n[0]crcfinal      : 0xa14c\nCorrect operation validated. See README.md for run and reporting rules.\nT068_BEGIN version=BH100-RC board=PG2L100H clock_hz=100000000 iterations=6000\nT068_COUNTS cycles=1566644636 retired=1583107450 single_retire=837594176 dual_retire=372756637 branches=284779371 loads=339093389\nT068_METRICS cm_mhz_u6=3829841 cm_s_u3=382984 ipc_u6=1010508 cpi_u6=989600 elapsed_ms=15666\nT068_CRC seed=e9f5 list=e714 matrix=1fd7 state=8e3a crc_ok=1 formal_duration=1\nT068_END status=MEASURED_VALID"
+    },
+    {
+      "id": "soc-b1",
+      "name": "SoC AXI-B1 HDMI 版（基线）",
+      "date": "2026-10-25～27",
+      "bitstream": "soc/axi-b1，推定 sbit 79ec0447…",
+      "evidence": "实板 HDMI 仪表盘显示约 4.2（用户拍照留存，未提供照片/串口原文）",
+      "formal": false,
+      "score": 4.2
+    },
+    {
+      "id": "t078-serial",
+      "name": "T078 串口版（LUT-RAM D-Cache）",
+      "date": "2026-10-22",
+      "bitstream": "cand/t078-serial，sbit 8cfbec05…",
+      "evidence": "实板，粘贴文本：1,574,715,925 周期",
+      "formal": true,
+      "score": 3.8102,
+      "cycles": 1574715925,
+      "iterations": 6000,
+      "clock_hz": 100000000
+    },
+    {
+      "id": "cpu2",
+      "name": "CPU2（无 Cache，诊断上限）",
+      "date": "2026-10-18",
+      "bitstream": "Desktop/npu/RISCV_cpu2",
+      "evidence": "实板，串口捕获；无 Cache，不符合比赛计分配置",
+      "formal": false,
+      "score": 4.531
+    }
+  ]
+}

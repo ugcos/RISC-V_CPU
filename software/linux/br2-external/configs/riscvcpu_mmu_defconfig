@@ -1,0 +1,36 @@
+# riscvcpu Linux with MMU (S0 software feasibility): RV32IMA (no C/F/D), ilp32 soft-float, Sv32,
+# OpenSBI 1.8.1 generic fw_jump in M-mode, S-mode kernel, U-mode dynamically linked musl userspace.
+# Derived from riscvcpu_nommu_defconfig and Buildroot configs/qemu_riscv32_virt_defconfig; differences:
+# MMU, musl instead of uClibc-ng FLAT, OpenSBI latest (1.8.1) instead of 1.6, initramfs in the kernel,
+# no network, no host QEMU (the QEMU 11.0.0 built by ~/linux-nommu is reused, see br-mmu.sh).
+BR2_riscv=y
+BR2_riscv_custom=y
+BR2_RISCV_ISA_RVM=y
+BR2_RISCV_ISA_RVA=y
+# BR2_RISCV_ISA_RVC is not set
+BR2_RISCV_32=y
+BR2_RISCV_USE_MMU=y
+BR2_RISCV_ABI_ILP32=y
+BR2_TOOLCHAIN_BUILDROOT_MUSL=y
+BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_18=y
+BR2_GLOBAL_PATCH_DIR="board/qemu/patches"
+BR2_DOWNLOAD_FORCE_CHECK_HASHES=y
+BR2_PRIMARY_SITE="http://sources.buildroot.net"
+BR2_TARGET_GENERIC_HOSTNAME="riscvcpu"
+BR2_TARGET_GENERIC_ISSUE="riscvcpu RV32IMA Sv32 Linux"
+BR2_TARGET_GENERIC_GETTY_PORT="console"
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_CUSTOM_VERSION=y
+BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="6.18.7"
+BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
+BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="$(BR2_EXTERNAL_RISCVCPU_PATH)/board/riscvcpu/linux-mmu-rv32ima.config"
+BR2_PACKAGE_BUSYBOX_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_RISCVCPU_PATH)/board/riscvcpu/busybox.fragment"
+BR2_PACKAGE_RISCVCPU_MMUTEST=y
+BR2_TARGET_ROOTFS_CPIO=y
+BR2_TARGET_ROOTFS_INITRAMFS=y
+# BR2_TARGET_ROOTFS_TAR is not set
+BR2_TARGET_OPENSBI=y
+BR2_TARGET_OPENSBI_LATEST_VERSION=y
+BR2_TARGET_OPENSBI_PLAT="generic"
+# OpenSBI must not emit C/F/D instructions; FW_TEXT_START stays at the generic default for QEMU virt.
+BR2_TARGET_OPENSBI_ADDITIONAL_VARIABLES="PLATFORM_RISCV_ISA=rv32ima_zicsr_zifencei PLATFORM_RISCV_ABI=ilp32"

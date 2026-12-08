@@ -1,0 +1,2 @@
+# Consumed by bash, Buildroot and patch inside WSL: never convert to CRLF on checkout.
+* text eol=lf

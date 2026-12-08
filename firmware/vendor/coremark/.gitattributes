@@ -1,0 +1,2 @@
+# Preserve fixed upstream bytes, including original whitespace; do not reformat.
+* -text -whitespace
