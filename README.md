@@ -13,59 +13,11 @@
 
 ---
 
-## 1. 系统架构总览
+## 1. 处理器与系统架构总览
 
-```mermaid
-flowchart LR
-    subgraph HOST["PC 上位机"]
-        WEB["三页 WebUI 控制台 / YOLOX Host"]
-    end
+![Dual-Issue RISC-V CPU Microarchitecture](docs/figures/cpu_architecture.png)
 
-    subgraph FPGA["Pango Logos2 PG2L100H SoC (soc_linux_npu_top)"]
-        subgraph CPU_SUB["100 MHz 双发射 CPU 子系统"]
-            IF["取指单元 + 12-bit BTB (LUT-RAM)"]
-            ISS["双路译码配对 + 4R2W RF + 8-Owner 池"]
-            EX["L0 全功能流水槽 + L1 ALU 槽 + MulDiv"]
-            MMU["Sv32 MMU (硬件 PTW + TLB) + M/S/U CSR"]
-            IC["32 KB 流水化 I-Cache"]
-            DC["4 KB 两路 LUT-RAM D-Cache + Store Buffer"]
-            IF --> ISS --> EX
-            EX <--> MMU
-            IF <--> IC
-            EX <--> DC
-        end
-
-        subgraph PERIPH["片上外设与监控"]
-            BOOT["32 KB Boot Exec RAM (rvmon)"]
-            CLINT["CLINT 定时器/软中断"]
-            UART["16550 UART (128T/256R FIFO)"]
-            RST["KEY1 2s 独立软复位控制器"]
-        end
-
-        subgraph NPU_SUB["INT8 NPU V5 + 千兆网子系统"]
-            ETH["RGMII 千兆以太网硬件 UDP 引擎"]
-            NPU["INT8 脉动阵列 + 层引擎 + Im2col + 重量化"]
-            DMA["NPU 本地 Bank RAM + AXI DMA"]
-            ETH <--> DMA
-            NPU <--> DMA
-        end
-
-        FAB["AXI 互联 / 4 相跨时钟域突发桥 (LineBuf + INCR Burst) / DDR 仲裁器"]
-        DDR_IP["Pango DDR3 PHY Controller (ddr3_100pro_v115)"]
-
-        IC --> FAB
-        DC --> FAB
-        CPU_SUB <--> PERIPH
-        CPU_SUB -- "AXI-Lite 控制" --> NPU_SUB
-        DMA <--> FAB
-        RST -. "仅复位 PHY/PLL/NPU/DMA (不断 Linux)" .-> NPU_SUB
-        FAB <--> DDR_IP
-    end
-
-    EXT_DDR[("板载 1 GiB DDR3")]
-    WEB <== "1 Gbps RGMII UDP / 115200~1.56M UART" ==> FPGA
-    DDR_IP <==> EXT_DDR
-```
+> 可编辑矢量源文件：[`docs/figures/block_diagrams/cpu.vsdx`](docs/figures/block_diagrams/cpu.vsdx)（其余 27 张模块级与 SoC 级可编辑框图均位于 [`docs/figures/block_diagrams/`](docs/figures/block_diagrams/)）。
 
 ### 核心微架构亮点
 - **非对称顺序双发射处理器核（`RV32IMASU`）**：`L0` 全功能槽（算术/分支/访存/乘除/CSR/原子指令）+ `L1` 算术槽；配备 8 项 3-bit `Owner Pool` 追踪在途生产者、Load 相关条件分支 MEM 级提前解析、分类写回旁路，以及 BTB/I-Cache 元数据 LUT-RAM 周期等价映射（节省 >2.5k LUT 与 >4.4k FF）。
