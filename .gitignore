@@ -1,7 +1,10 @@
-# Build & synthesis outputs (all builds stay inside build/)
+# Build & synthesis outputs
 build/
 work/
 results/
+
+# Vendor IP (generate ddr3_100pro_v115 in Pango IP Compiler)
+npu/ddr_ip/
 
 # FPGA & simulation artifacts
 *.sbit

@@ -16,7 +16,7 @@ import shutil
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PDS = pathlib.Path(os.environ.get("PDS_SHELL") or shutil.which("pds_shell") or "C:/app/pango/PDS_2025.2-ads/bin/pds_shell.exe")
+PDS = pathlib.Path(os.environ.get("PDS_SHELL") or shutil.which("pds_shell") or "pds_shell")
 CORE = ['cpu_types_pkg', 'alu', 'branch_predictor', 'cpu', 'csr_file', 'decoder', 'ex_operand_capture', 'fetch_unit',
         'issue_pairing', 'lsu', 'mmu_sv32', 'muldiv', 'operand_resolver', 'owner_pool', 'register_file', 'retire_prefix', 'wb_retirement']
 CACHE = ['native_cache', 'pipelined_icache', 'cache_frontend_native', 'store_buffer', 'cache_frontend']

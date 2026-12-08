@@ -2,13 +2,13 @@
  "started": "2026-11-02T15:49:17.344",
  "webui": "http://127.0.0.1:8080",
  "sha256": {
-  "C:\\Project\\riscvcpu\\wt\\linux-npu-demo\\build\\runs\\cmrun\\board-pack\\bitstream\\soc_linux_npu_top_full4.sbit": "548d602a3731d18dab91260ef0b5811d87d16f55ca35256f454d43e05a8fa99e",
-  "C:\\Project\\riscvcpu\\wt\\linux-npu-demo\\build\\runs\\cmrun\\board-pack\\webui\\cmrun.bin": "73d067bf3d79738ca0a64a425a596d16b5ab000e73a4696b6d4564aa7238ef6d",
-  "C:\\Project\\riscvcpu\\wt\\linux-npu-demo\\build\\runs\\cmrun\\board-pack\\webui\\npu_webui.py": "64761238afba8866249580d07c23dd8ed13fc7c7ebed2b1ac53fb66cc8285bee",
-  "C:\\Project\\riscvcpu\\wt\\linux-npu-demo\\build\\runs\\cmrun\\board-pack\\webui\\index.html": "f263af12ff23badee74060ea9e94b5ea1d1f8cf48ccb6370c24dd0e68080d565",
-  "C:\\Project\\riscvcpu\\wt\\linux-npu-demo\\build\\runs\\cmrun\\board-pack\\webui\\npuctl": "bd78f850244fa2248c06ad71daebf7d060e2b03c59a15cc82132226482f2e6c4",
-  "C:\\Users\\ugcos\\Desktop\\board_pack_eth_v2_fast\\yolo_host.py": "849393806497bb5318ecb474936bbfa7b2cefe162b61936183fa9e81a2c1a70f",
-  "C:\\Users\\ugcos\\Desktop\\board_pack_eth_v2_fast\\video_host.py": "304c90cc7589f8ba90bab99c7bd12de530c9c98ccf37f3d7d2e12fe45802b7ee"
+  "soc_linux_npu_top_full4.sbit": "548d602a3731d18dab91260ef0b5811d87d16f55ca35256f454d43e05a8fa99e",
+  "cmrun.bin": "73d067bf3d79738ca0a64a425a596d16b5ab000e73a4696b6d4564aa7238ef6d",
+  "npu_webui.py": "64761238afba8866249580d07c23dd8ed13fc7c7ebed2b1ac53fb66cc8285bee",
+  "index.html": "f263af12ff23badee74060ea9e94b5ea1d1f8cf48ccb6370c24dd0e68080d565",
+  "npuctl": "bd78f850244fa2248c06ad71daebf7d060e2b03c59a15cc82132226482f2e6c4",
+  "yolo_host.py": "849393806497bb5318ecb474936bbfa7b2cefe162b61936183fa9e81a2c1a70f",
+  "video_host.py": "304c90cc7589f8ba90bab99c7bd12de530c9c98ccf37f3d7d2e12fe45802b7ee"
  },
  "note": "位流 SHA256 只说明板包内文件内容，实际烧录由用户操作。"
 }

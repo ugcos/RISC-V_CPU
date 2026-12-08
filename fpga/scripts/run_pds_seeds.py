@@ -17,7 +17,7 @@ import shutil
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PDS = pathlib.Path(os.environ.get("PDS_SHELL") or shutil.which("pds_shell") or "C:/app/pango/PDS_2025.2-ads/bin/pds_shell.exe")
+PDS = pathlib.Path(os.environ.get("PDS_SHELL") or shutil.which("pds_shell") or "pds_shell")
 
 
 def sha(p):
