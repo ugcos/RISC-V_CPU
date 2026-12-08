@@ -57,21 +57,22 @@ riscv-dual-issue-soc/
 
 ## 3. 快速复现指南
 
-### 3.1 重建 FPGA 位流（Pango PDS 2025.2）
+### 3.1 一键重建 FPGA 位流（Pango PDS 2025.2）
 
-1. **生成厂商 DDR3 IP**：因合规原因仓库不含 Pango DDR3 PHY 源码。打开 Pango IP Compiler（器件 `PG2L100H-6 FBG676`），按 `npu/constraints/ddr3_100pro_v115.rcf` 生成名称为 `ddr3_100pro_v115` 的 DDR3 IP 并放入 `npu/ddr_ip/`（或通过 `--ddr-ip-dir` 指定路径）。
-2. **执行自动化全流程构建**（所有构建产物统一输出在 `build/pds/` 下，不污染源码树）：
+仓库已完整内置 `full4` 最终版所需的全部 RTL、时序/引脚约束、`firmware/boot_init` 初始镜像以及 `npu/ddr_ip/`（Pango IP Compiler 生成的加密 DDR3 PHY 封装），克隆后无需手工重建 IP，可直接一键生成位流（所有构建产物统一输出在 `build/pds/` 下，不污染源码树）：
 
 ```bash
-# 可通过环境变量指定本机 pds_shell 路径
+# 可通过环境变量指定本机 pds_shell 路径（未设置时自动查找 PATH 或默认安装路径）
 export PDS_SHELL="C:/app/pango/PDS_2025.2-ads/bin/pds_shell.exe"
 
-python fpga/scripts/run_pds_linux.py full4 \
-  --fw firmware/boot_init \
-  --mmu --linebuf --burst \
-  --dcache-bytes 4096 --icache-bytes 32768 \
-  --pcf fpga/constraints/linux/soc_linux_i32k_apm.pcf \
-  --npu
+# 一键使用 full4 定稿参数构建
+python fpga/scripts/run_pds_linux.py npu-full4-rstkey --preset full4
+
+# 等价完整展开参数：
+# python fpga/scripts/run_pds_linux.py npu-full4-rstkey \
+#   --fw firmware/boot_init --mmu --linebuf --burst \
+#   --dcache-bytes 4096 --icache-bytes 32768 --npu \
+#   --top-param ETH_DIAG=0 --top-param BTB_LUTRAM=1 --top-param ICACHE_META_LUTRAM=1
 ```
 
 ### 3.2 启动 WebUI 与上板联调
@@ -87,6 +88,6 @@ python software/webui/npu_webui.py --pack-dir <path-to-runtime-host-pack> --tty 
 
 ---
 
-## 4. 开源协议
+## 4. 开源协议与第三方声明
 
-本仓库自研硬件 RTL、固件与软件代码采用 [Apache-2.0](LICENSE) 协议发布；第三方组件（CoreMark、`xterm.js`）遵循其各自目录内的原始许可协议。
+本仓库自研硬件 RTL、固件与软件代码采用 [Apache-2.0](LICENSE) 协议发布；第三方组件（CoreMark、`xterm.js`）遵循其各自目录内的原始许可协议；`npu/ddr_ip/` 为紫光同创 Pango IP Compiler 生成的加密 IP 封装文件，版权归 Pango Microsystems 所有，仅用于盘古 Logos2 FPGA 综合与位流复现。

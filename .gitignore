@@ -3,9 +3,6 @@ build/
 work/
 results/
 
-# Vendor IP (regenerate via Pango IP Compiler or pass --ddr-ip-dir)
-npu/ddr_ip/
-
 # FPGA & simulation artifacts
 *.sbit
 *.smsk

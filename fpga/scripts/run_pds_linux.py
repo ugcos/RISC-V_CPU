@@ -57,10 +57,23 @@ def main():
     ap.add_argument("--burst", action="store_true", help="AXI INCR line bursts for cache fills (DDR_BURST=1, docs/linux/BURST_DESIGN.md)")
     ap.add_argument("--top-param", action="append", default=[], help="NAME=VALUE: set a top-level parameter in the copy")
     ap.add_argument("--npu", action="store_true", help="soc_linux_npu_top: Linux CPU + NPU + Ethernet (docs/soc/linux_npu_eth_plan.md)")
+    ap.add_argument("--preset", choices=["full4"], help="apply exact verified parameters for the final full4 SoC bitstream")
     ap.add_argument("--stop-after", default="gen_bit_stream", help="last PDS action, e.g. synthesize for a resource checkpoint")
     ap.add_argument("--trace", help="debug trace (docs/linux/MMU_TRACE.md): TRACE=1 with cold-reset windows "
                     "'WIN_LO,WIN_HI,PC_LO,PC_HI' (hex); the firmware must be rvmon -DTRACE")
     a = ap.parse_args()
+    if a.preset == "full4":
+        a.mmu = True
+        a.linebuf = True
+        a.burst = True
+        a.npu = True
+        if a.dcache_bytes == 2048:
+            a.dcache_bytes = 4096
+        if a.icache_bytes == 16384:
+            a.icache_bytes = 32768
+        for kv in ("ETH_DIAG=0", "BTB_LUTRAM=1", "ICACHE_META_LUTRAM=1"):
+            if not any(x.startswith(kv.split("=", 1)[0] + "=") for x in a.top_param):
+                a.top_param.append(kv)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     work = ROOT / "build/pds" / f"linux-{stamp}-{a.tag}"
     work.mkdir(parents=True)

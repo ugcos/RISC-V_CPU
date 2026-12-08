@@ -135,3 +135,6 @@
      by firmware/vendor/coremark/LICENSE.md.
    - xterm.js assets under software/webui/ are governed by
      software/webui/xterm-LICENSE.txt.
+   - Pango DDR3 IP Compiler generated wrapper and encrypted PHY modules under
+     npu/ddr_ip/ are Copyright (c) Pango Microsystems, Inc., included solely
+     for building bitstreams targeting Pango Logos2 FPGAs.
